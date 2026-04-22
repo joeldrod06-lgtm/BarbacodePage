@@ -142,11 +142,6 @@ function App() {
     return () => media.removeEventListener('change', handleViewportChange)
   }, [])
 
-  useEffect(() => {
-    document.body.classList.toggle('menu-open', isMobileMenuOpen)
-    return () => document.body.classList.remove('menu-open')
-  }, [isMobileMenuOpen])
-
   const whatsappUrl =
     'https://api.whatsapp.com/send?phone=524481519373&text=Hola%2C%20quiero%20hacer%20un%20pedido%20de%20BarbaCode'
   const mapsUrl = 'https://maps.app.goo.gl/SF26e3BrNeHRX3c89'
@@ -344,7 +339,7 @@ function App() {
           <Reveal className="cta-panel">
             <div className="cta-panel__copy">
               <p className="section-kicker">Pedir ahora</p>
-              <h2 className="section-title">Listo para probarlo?</h2>
+              <h2 className="section-title">¿Listo para probarlo?</h2>
               <div className="cta-panel__meta">
                 <a href={mapsUrl} target="_blank" rel="noreferrer" className="cta-panel__link">
                   <MapPin size={16} />

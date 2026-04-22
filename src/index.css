@@ -30,10 +30,6 @@ body {
   overflow-x: hidden;
 }
 
-body.menu-open {
-  overflow: hidden;
-}
-
 * {
   box-sizing: border-box;
 }
@@ -73,14 +69,6 @@ a {
 
 #root {
   min-height: 100vh;
-}
-
-@media (max-width: 820px) {
-  html,
-  body {
-    overscroll-behavior-y: none;
-    -webkit-overflow-scrolling: touch;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
