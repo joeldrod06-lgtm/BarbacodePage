@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { ArrowRight, MapPin, Menu, MessageCircle, Phone, X } from 'lucide-react'
 import './App.css'
+
+const imageFiles = {
+  hero: 'upq.png',
+  experience: 'experiencia-barbacoa.jpg',
+  menuClasico: 'menu-taco-clasico.jpg',
+  menuEspecial: 'menu-taco-especial.jpg',
+  menuConsome: 'menu-consome.jpg',
+  menuCombo: 'menu-combo.jpg',
+}
 
 const valueItems = [
   'Hecho lento.',
@@ -10,34 +19,59 @@ const valueItems = [
 
 const menuItems = [
   {
-    title: 'Taco Clasico',
+    title: 'Taco Clásico',
     description: 'Barbacoa suave y jugosa, al estilo tradicional.',
     price: '$25',
-    image:
-      'https://images.unsplash.com/photo-1613514785940-daed07799d9b?auto=format&fit=crop&w=1200&q=80',
+    image: imageFiles.menuClasico,
   },
   {
     title: 'Taco Especial',
     description: 'Con queso fundido y un toque ahumado.',
     price: '$32',
-    image:
-      'https://images.unsplash.com/photo-1604467715878-83e57e8bc129?auto=format&fit=crop&w=1200&q=80',
+    image: imageFiles.menuEspecial,
   },
   {
-    title: 'Consome',
+    title: 'Consomé',
     description: 'Caldo concentrado, profundo y reconfortante.',
     price: '$20',
-    image:
-      'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=80',
+    image: imageFiles.menuConsome,
   },
   {
     title: 'Combo',
-    description: 'Tres tacos + consome.',
+    description: 'Tres tacos + consomé.',
     price: '$70',
-    image:
-      'https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=1200&q=80',
+    image: imageFiles.menuCombo,
   },
 ]
+
+function ProductionImage({ fileName, alt, className = '', fallbackMessage, overlay }) {
+  const [hasError, setHasError] = useState(false)
+
+  useEffect(() => {
+    setHasError(false)
+  }, [fileName])
+
+  return (
+    <div className={`production-image ${className} ${hasError ? 'is-fallback' : ''}`.trim()}>
+      {!hasError ? (
+        <img
+          src={`/images/${fileName}`}
+          alt={alt}
+          className="production-image__media"
+          loading="lazy"
+          onError={() => setHasError(true)}
+        />
+      ) : (
+        <div className="production-image__fallback" role="status" aria-live="polite">
+          <span className="production-image__fallback-label">Imagen pendiente</span>
+          <strong>{fileName}</strong>
+          <p>{fallbackMessage}</p>
+        </div>
+      )}
+      {overlay ? <div className="production-image__overlay">{overlay}</div> : null}
+    </div>
+  )
+}
 
 function Reveal({ children, className = '', delay = 0, amount = 0.25 }) {
   const ref = useRef(null)
@@ -83,6 +117,7 @@ function Reveal({ children, className = '', delay = 0, amount = 0.25 }) {
 
 function App() {
   const [heroReady, setHeroReady] = useState(false)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -95,6 +130,23 @@ function App() {
     return () => window.cancelAnimationFrame(frame)
   }, [])
 
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 821px)')
+    const handleViewportChange = (event) => {
+      if (event.matches) {
+        setIsMobileMenuOpen(false)
+      }
+    }
+
+    media.addEventListener('change', handleViewportChange)
+    return () => media.removeEventListener('change', handleViewportChange)
+  }, [])
+
+  useEffect(() => {
+    document.body.classList.toggle('menu-open', isMobileMenuOpen)
+    return () => document.body.classList.remove('menu-open')
+  }, [isMobileMenuOpen])
+
   const whatsappUrl =
     'https://api.whatsapp.com/send?phone=524481519373&text=Hola%2C%20quiero%20hacer%20un%20pedido%20de%20BarbaCode'
   const mapsUrl = 'https://maps.app.goo.gl/SF26e3BrNeHRX3c89'
@@ -104,21 +156,50 @@ function App() {
   const phoneDisplay = '448 151 9373'
   const phoneHref = whatsappUrl
   const currentYear = '2026'
+  const closeMobileMenu = () => setIsMobileMenuOpen(false)
 
   return (
     <main className="page-shell">
       <header className="site-header">
         <div className="site-header__inner">
-          <a href="#inicio" className="brand-wordmark">
+          <a href="#inicio" className="brand-wordmark" onClick={closeMobileMenu}>
             <span className="brand-wordmark__main">BarbaCode</span>
             <span className="brand-wordmark__sub">barbacoa que se siente</span>
           </a>
 
-          <nav className="site-nav" aria-label="Principal">
-            <a href="#inicio">Inicio</a>
-            <a href="#menu">Menu</a>
-            <a href="#ubicacion">Ubicacion</a>
-            <a href={whatsappUrl} target="_blank" rel="noreferrer">
+          <button
+            type="button"
+            className="nav-toggle"
+            aria-label={isMobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="site-nav"
+            onClick={() => setIsMobileMenuOpen((value) => !value)}
+          >
+            {isMobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+            <span>{isMobileMenuOpen ? 'Cerrar' : 'Menú'}</span>
+          </button>
+
+          <nav
+            id="site-nav"
+            className={`site-nav ${isMobileMenuOpen ? 'is-open' : ''}`}
+            aria-label="Principal"
+          >
+            <a href="#inicio" onClick={closeMobileMenu}>
+              Inicio
+            </a>
+            <a href="#menu" onClick={closeMobileMenu}>
+              Menú
+            </a>
+            <a href="#ubicacion" onClick={closeMobileMenu}>
+              Ubicación
+            </a>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="site-nav__order"
+              onClick={closeMobileMenu}
+            >
               Ordenar
             </a>
           </nav>
@@ -132,7 +213,7 @@ function App() {
         <div className="content-wrap hero-grid">
           <div className={`hero-copy ${heroReady ? 'is-ready' : ''}`}>
             <span className="fade-segment" style={{ '--segment-delay': '0.04s' }}>
-              <span className="hero-kicker">Elegante. Moderno. Calido.</span>
+              <span className="hero-kicker">Elegante. Moderno. Cálido.</span>
             </span>
 
             <span className="fade-segment" style={{ '--segment-delay': '0.12s' }}>
@@ -144,7 +225,7 @@ function App() {
 
             <span className="fade-segment" style={{ '--segment-delay': '0.2s' }}>
               <p className="hero-text">
-                Sabor tradicional con un toque moderno. Hecho para compartir. Dificil de
+                Sabor tradicional con un toque moderno. Hecho para compartir. Difícil de
                 olvidar.
               </p>
             </span>
@@ -152,7 +233,7 @@ function App() {
             <span className="fade-segment" style={{ '--segment-delay': '0.28s' }}>
               <div className="hero-actions">
                 <a href="#menu" className="button-primary">
-                  <span className="button-primary__label">Ver menu</span>
+                  <span className="button-primary__label">Ver menú</span>
                 </a>
                 <a
                   href={whatsappUrl}
@@ -170,7 +251,7 @@ function App() {
               <div className="hero-meta">
                 <a href={mapsUrl} target="_blank" rel="noreferrer" className="hero-meta__item">
                   <MapPin size={16} />
-                  <span>Ubicacion</span>
+                  <span>Ubicación</span>
                 </a>
                 <a href={phoneHref} target="_blank" rel="noreferrer" className="hero-meta__item">
                   <Phone size={16} />
@@ -181,8 +262,13 @@ function App() {
           </div>
 
           <div className={`hero-visual hero-visual--entry ${heroReady ? 'is-ready' : ''}`}>
-            <div className="hero-visual__image" />
-            <div className="hero-visual__veil" />
+            <ProductionImage
+              fileName={imageFiles.hero}
+              alt="Barbacoa principal de BarbaCode"
+              className="hero-visual__image"
+              fallbackMessage="Agrega esta imagen en public/images para mostrar el hero principal."
+              overlay={<div className="hero-visual__veil" />}
+            />
           </div>
         </div>
       </section>
@@ -202,7 +288,7 @@ function App() {
       <section id="menu" className="menu-section">
         <div className="content-wrap menu-layout">
           <Reveal className="menu-copy">
-            <p className="section-kicker">Menu</p>
+            <p className="section-kicker">Menú</p>
             <h2 className="section-title">
               Opciones pensadas para disfrutar, compartir y volver a pedir.
             </h2>
@@ -211,12 +297,14 @@ function App() {
           <div className="menu-grid">
             {menuItems.map((item, index) => (
               <Reveal key={item.title} delay={0.05 + index * 0.04} className="menu-card">
-                <article
-                  className="menu-card__surface"
-                  style={{
-                    backgroundImage: `linear-gradient(180deg, rgba(10, 10, 10, 0.18), rgba(10, 10, 10, 0.82)), url(${item.image})`,
-                  }}
-                >
+                <article className="menu-card__surface">
+                  <ProductionImage
+                    fileName={item.image}
+                    alt={item.title}
+                    className="menu-card__image"
+                    fallbackMessage={`Agrega ${item.image} en public/images para mostrar este producto.`}
+                    overlay={<div className="menu-card__veil" />}
+                  />
                   <div className="menu-card__content">
                     <h3>{item.title}</h3>
                     <p>{item.description}</p>
@@ -241,7 +329,12 @@ function App() {
           </Reveal>
 
           <Reveal delay={0.08} className="experience-visual">
-            <div className="experience-visual__image" />
+            <ProductionImage
+              fileName={imageFiles.experience}
+              alt="Experiencia de BarbaCode"
+              className="experience-visual__image"
+              fallbackMessage="Agrega esta imagen en public/images para mostrar la sección de experiencia."
+            />
           </Reveal>
         </div>
       </section>
@@ -255,7 +348,7 @@ function App() {
               <div className="cta-panel__meta">
                 <a href={mapsUrl} target="_blank" rel="noreferrer" className="cta-panel__link">
                   <MapPin size={16} />
-                  <span>Ver ubicacion</span>
+                  <span>Ver ubicación</span>
                 </a>
                 <a href={phoneHref} target="_blank" rel="noreferrer" className="cta-panel__link">
                   <Phone size={16} />
@@ -278,8 +371,8 @@ function App() {
         <div className="content-wrap">
           <Reveal className="map-panel">
             <div className="map-panel__copy">
-              <p className="section-kicker">Ubicacion</p>
-              <h2 className="section-title">Encuentranos en Maps.</h2>
+              <p className="section-kicker">Ubicación</p>
+              <h2 className="section-title">Encuéntranos en Maps.</h2>
               <p className="section-text">{address}</p>
               <a href={mapsUrl} target="_blank" rel="noreferrer" className="button-secondary">
                 <span className="button-secondary__label">Abrir en Google Maps</span>
@@ -289,7 +382,7 @@ function App() {
 
             <div className="map-frame">
               <iframe
-                title="Ubicacion de BarbaCode en Google Maps"
+                title="Ubicación de BarbaCode en Google Maps"
                 src={mapsEmbedUrl}
                 loading="lazy"
                 allowFullScreen
